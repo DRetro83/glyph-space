@@ -5,7 +5,7 @@ set -u
 cd "$(dirname "$0")/.." || exit 1
 python3 build.py || exit 1
 PY=${PY:-/usr/bin/python3}
-SPACE=$PWD/out/Glyph-Space.sh; export SPACE; export SHOTS="${SHOTS:-}"
+SPACE=$PWD/out/Glyph-Space.sh; export SPACE PYTHONDONTWRITEBYTECODE=1; export SHOTS="${SHOTS:-}"
 BASE=$(mktemp -d /var/tmp/glyph-space-test.XXXXXX) || exit 1
 trap 'rm -rf "$BASE"' EXIT
 [ $# -gt 0 ] || { set -- basis search duplicates layout lists; [ "$(id -u)" = 0 ] && set -- "$@" drives; }

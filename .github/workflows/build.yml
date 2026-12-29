@@ -22,7 +22,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Glyph-Space
-          path: out/
+          path: |
+            out/Glyph-Space.sh
+            out/SHA256SUMS
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -47,4 +49,4 @@ jobs:
           # a release made by hand on GitHub gets its text and files here
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" $PRE --title "Glyph Space $V" --notes-file notes.md
           gh release edit "$GITHUB_REF_NAME" $PRE --title "Glyph Space $V" --notes-file notes.md
-          gh release upload "$GITHUB_REF_NAME" out/* --clobber
+          gh release upload "$GITHUB_REF_NAME" out/Glyph-Space.sh out/SHA256SUMS --clobber
