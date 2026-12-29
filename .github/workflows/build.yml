@@ -1,0 +1,47 @@
+name: Build
+# Every push: tests, and Glyph-Space.sh as a download with the run.
+# A tag like v0.1.0 also puts it in a release. While the version starts with 0. it is marked as a test version.
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y python3-gi python3-gi-cairo gir1.2-gtk-3.0 xvfb libglib2.0-bin
+      - name: Tests
+        run: tests/run.sh
+      - run: python3 build.py && cd out && sha256sum Glyph-Space.sh > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Glyph-Space
+          path: out/
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: Glyph-Space
+          path: out
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(cat VERSION)
+          [ "v$V" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME does not match version $V"; exit 1; }
+          awk -v v="$V" '/^## /{p=($2==v);next} p' CHANGELOG.md > notes.md
+          case "$V" in 0.*) PRE=--prerelease ;; *) PRE= ;; esac
+          gh release create "$GITHUB_REF_NAME" $PRE --title "Glyph Space $V" --notes-file notes.md out/*
