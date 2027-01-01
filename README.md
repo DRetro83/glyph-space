@@ -24,6 +24,7 @@ It needs Python 3 and GTK 3, which most Linux desktops have. If not, on Debian: 
 - **Disks:** every disk with its partitions and free room, how healthy it is, and how fast it reads. Only to look at.
 - **Programs**, by size: games from Steam, Heroic, Lutris and Faugus, Flatpak apps and Debian programs.
 - **Clean the system:** update files, packages nothing uses, the old system log and unused Flatpak parts. It asks first, then your password.
+- **Compare two folders:** is everything of one also in the other? Then one can go to the trash.
 - **Move** to another place or drive (copied and compared first), or to the **trash**, with Undo. You can look through the trash, put things back and empty it.
 
 In the blocks, the system and the settings of your programs can be looked at, not removed. Only emptying the trash, *Delete for good* in the trash and *Clean the system* are final, and all three ask first.

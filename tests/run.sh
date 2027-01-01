@@ -8,7 +8,7 @@ PY=${PY:-/usr/bin/python3}
 SPACE=$PWD/out/Glyph-Space.sh; export SPACE PYTHONDONTWRITEBYTECODE=1; export SHOTS="${SHOTS:-}"
 BASE=$(mktemp -d /var/tmp/glyph-space-test.XXXXXX) || exit 1
 trap 'rm -rf "$BASE"' EXIT
-[ $# -gt 0 ] || { set -- basis search duplicates layout lists partitions system; [ "$(id -u)" = 0 ] && set -- "$@" drives; }
+[ $# -gt 0 ] || { set -- basis search duplicates layout lists partitions system folders; [ "$(id -u)" = 0 ] && set -- "$@" drives; }
 bad=0
 for t in "$@"; do
     HOME=$BASE/$t; export HOME XDG_CONFIG_HOME= XDG_DATA_HOME= XDG_STATE_HOME= XDG_CACHE_HOME=
