@@ -42,3 +42,21 @@ w.count(H);go(2);r=w.scan.root;w.select(f(r,'Videos'));w.scan.is_trash=False;w.d
 w.open_drive(m.drives()[1]);go(1.5);print('dichte schijf:',w.msg.get_text())
 w.sel=None;w.refresh();shot('s4');m.os.makedirs('/mnt/data/.Trash-0/files',exist_ok=True);open('/mnt/data/.Trash-0/files/x','w').write('x');w.empty_trash();go(2);ok('prullenbak op andere schijf ook leeg',not os.listdir('/mnt/data/.Trash-0/files') and os.path.exists('/mnt/data/Films en meer/film.mkv'));ok('prullenbak leeg',not os.path.exists(H+'/.local/share/Trash/files/Pictures'),os.listdir(H+'/.local/share/Trash/files'))
 sh('umount /mnt/data; rm -f /tmp/d1.img')
+# real partitions on a loop device: does lsblk answer the way disks() thinks?
+sh("truncate -s 300M /tmp/d2.img; printf 'label: gpt\\n,50M,U\\n,100M,L\\n' | sfdisk -q /tmp/d2.img");L=sh('losetup -f --show /tmp/d2.img');sh(f'partx -a {L}');go(.5);run=m.subprocess.run
+if sh(f'lsblk -nro TYPE {L}').count('part')==2:
+    def asdisk(a,**k):
+        q=run(a,**k)
+        if a[0]=='lsblk':q.stdout=q.stdout.replace('"type": "loop"','"type": "disk"').replace('"type":"loop"','"type":"disk"')
+        return q
+    m.subprocess.run=asdisk;st=m.str if hasattr(m,'str') else None
+    class NoLoop(str):
+        def startswith(s,x,*a):return False if isinstance(x,tuple) and '/dev/loop' in x else str.startswith(s,x,*a)
+    js=m.json.loads;m.json=type('J',(),dict(loads=staticmethod(lambda t:fix(js(t))),dumps=staticmethod(m.json.dumps)))
+    def fix(x):
+        for d in x['blockdevices']:d['path']=NoLoop(d['path'])
+        return x
+    d=next(x for x in m.disks() if x['dev']==L);S=[(p['free'],round(p['size']/2**20)) for p in d['parts']];print('  ',S)
+    ok('echte partities: twee stukken en de rest vrij',[x[0] for x in S]==[False,False,True] and [x[1] for x in S[:2]]==[50,100] and 140<S[2][1]<150,S);m.subprocess.run=run
+else:print('   (partities op loop kan hier niet)')
+sh(f'partx -d {L}; losetup -d {L}; rm -f /tmp/d2.img')

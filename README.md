@@ -21,9 +21,12 @@ It needs Python 3 and GTK 3, which most Linux desktops have. If not, on Debian: 
 - **What has grown?** compares with an earlier count. The counts stay on your own pc, in `~/.local/state/glyph/space`.
 - **Not touched for long:** big files that did not change for 6 months, 1 or 2 years.
 - **Find duplicates:** compares the whole content. You choose which copy stays.
+- **Disks:** every disk with its partitions and free room, how healthy it is, and how fast it reads. Only to look at.
+- **Programs**, by size: games from Steam, Heroic, Lutris and Faugus, Flatpak apps and Debian programs.
+- **Clean the system:** update files, packages nothing uses, the old system log and unused Flatpak parts. It asks first, then your password.
 - **Move** to another place or drive (copied and compared first), or to the **trash**, with Undo. You can look through the trash, put things back and empty it.
 
-The system and the settings of your programs can be looked at, not removed. Only emptying the trash and *Delete for good* in the trash are final, and both ask first.
+In the blocks, the system and the settings of your programs can be looked at, not removed. Only emptying the trash, *Delete for good* in the trash and *Clean the system* are final, and all three ask first.
 
 ![Clean-up tips](docs/tips.png)
 
