@@ -38,6 +38,11 @@ ok('stick zonder partities, spatie in map',u['parts'][0]['at']=='/media/ik/FOTO 
 ok('onbekende schijf heet nooit vrij',len(e['parts'])==1 and not e['parts'][0]['free'])
 tree[3]['pttype']='gpt';ok('lege schijf met indeling is één stuk vrij',m.disks()[3]['parts']==[{'free':True,'size':64*G}]);del tree[3]['pttype']
 tree[2].pop('fstype');ok('open, maar lsblk kent het niet: soort uit de mounts',m.disks()[2]['parts'][0]['fs']=='exfat');tree[2]['fstype']='exfat'
+iso=dict(path='/dev/sdf',type='disk',size=8*G,model='Live',tran='usb',hotplug=True,pttype='dos',fstype='iso9660',label='GLYPH',fssize=3*G,fsused=3*G,children=[P('/dev/sdf1',3*G,'iso9660',label='GLYPH'),P('/dev/sdf2',5*M,'vfat',parttypename='EFI')])
+tree.append(iso);old=MOUNTS;MOUNTS+='/dev/sdf /media/ik/Mijn\\040stick\\011x iso9660 ro 0 0\n'
+x=[d for d in m.drives() if d['dev'].startswith('/dev/sdf')];ok('ISO-stick open als geheel: één knop',[(d['dev'],d['at']) for d in x]==[('/dev/sdf','/media/ik/Mijn stick\tx')],x)
+x=m.disks()[-1];ok('en één stuk in Schijven',len(x['parts'])==1 and x['parts'][0]['at']=='/media/ik/Mijn stick\tx',x)
+MOUNTS=old;x=[d['dev'] for d in m.drives() if d['dev'].startswith('/dev/sdf')];ok('ISO-stick dicht: ook één knop',x==['/dev/sdf1'],x);tree.remove(iso)
 START.pop('/dev/sda5');ok('begin onbekend: geen verzonnen vrije plaats',[x[0] for x in S(m.disks()[1])]==['sda1','sda5']);START['/dev/sda5']=1100*G
 for sizes in ([1,1000*G,5],[1]*200,[5],[]):
     W=m.Disks.widths(sizes,600);ok(f'balk past ({len(sizes)})',not sizes or abs(sum(W)-600)<.01 and min(W)>0,W)

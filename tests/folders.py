@@ -33,6 +33,7 @@ def stuk(s,p,z,h):
 m.Compare.digest=stuk;c=cmp('V','V1');m.Compare.digest=dig;ok('leesfout: geen "kan weg"',not c.spare(0) and c.bad[0]==1)
 os.makedirs(H+'/L1');os.makedirs(H+'/L2');w_('L1/x',big);os.link(H+'/L1/x',H+'/L2/x');c=cmp('L1','L2');ok('zelfde bestand onder twee namen: wint niets',c.spare(0) and c.gain(0)==0)
 os.makedirs(H+'/E1');os.makedirs(H+'/E2');ok('lege mappen: geen advies',not cmp('E1','E2').spare(0))
+ok('gold is geen oude g',m.bare('gold')=='gold' and m.bare('gba-old')=='gba')
 ok('kale naam',[m.bare(x) for x in ('emu@vault1','emu@vault','gba (copy)','gba_backup 2','2024','PSX')]==['emu@vault','emu@vault','gba','gba','2024','psx'],[m.bare(x) for x in ('emu@vault1','emu@vault','gba (copy)','gba_backup 2','2024','PSX')])
 # the window
 for d in ('Emu/vault','Emu/vault1'):w_(d+'/rom.gba',big);w_(d+'/bios/b.bin',mid)
@@ -51,7 +52,7 @@ b.clicked();klaar();d=w.page;t=T(d);ok('elk iets eigen: geen prullenbakknop',isi
 os.unlink(H+'/Emu/vault/zelfde');w.close_page();w.show_page(m.Folders,H+'/Emu/vault',H+'/Emu/vault1');klaar();d=w.page;t=T(d)
 ok('advies in gewone woorden','Alles in vault zit ook in vault1.' in t,t);shot('s3');B=[b for b in every(d,Gtk.Button) if T(b)[0].startswith('Naar de prullenbak')];ok('één map kan weg',len(B)==1)
 w.ask=lambda *a:False;d.trash(0);ok('nee is nee',os.path.exists(H+'/Emu/vault/rom.gba') and not d.working)
-ask=[];w.ask=lambda t,*a:(ask.append(t),True)[1];w_('Emu/vault/net nieuw',b'!');d.trash(0);klaar();ok('intussen veranderd: niets weg',os.path.exists(H+'/Emu/vault/rom.gba') and 'veranderd' in d.msg.get_text(),d.msg.get_text())
+ask=[];w.ask=lambda t,*a:(ask.append(t),True)[1];w_('Emu/vault/net nieuw',b'!');d.trash(0);klaar();ok('intussen veranderd: niets weg',os.path.exists(H+'/Emu/vault/rom.gba') and 'veranderd' in d.msg.get_text() and d.list.get_sensitive(),d.msg.get_text())
 os.unlink(H+'/Emu/vault/net nieuw');g=H+'/Emu/vault1/rom.gba';st=os.stat(g);os.rename(g,g+'x');d.trash(0);klaar();ok('andere map veranderd: niets weg',os.path.exists(H+'/Emu/vault/rom.gba'));os.rename(g+'x',g)
 d.trash(0);klaar();ok('in de prullenbak, andere blijft',not os.path.exists(H+'/Emu/vault') and os.path.exists(g) and d.back.get_visible(),d.msg.get_text());ok('vraag noemt beide',ask and 'vault1' in ask[0] and ask[0].rstrip().endswith('vault'),ask[:1])
 d.undo();go(.3);ok('teruggezet',os.path.exists(H+'/Emu/vault/bios/b.bin') and 'Teruggezet' in d.msg.get_text());d.trash(0);klaar();s=w.scan;w.close_page();ok('blokken worden opnieuw geteld',w.scan is not s);tel();ok('map weg uit de blokken','vault' not in [k.name for k in f(w.scan.root,'Emu').kids])
